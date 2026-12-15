@@ -5,7 +5,7 @@ TIDAL recently started returning MPD manifests with string values like "main"
 for the AdaptationSet `id` and `group` attributes, which mpegdash expects to be integers.
 This causes a ValueError: invalid literal for int() with base 10: 'main'
 
-This patch modifies the parse_attr_value function to gracefully handle
+This patch updates both mpegdash.utils and mpegdash.nodes to gracefully handle
 non-integer values for attributes that are expected to be integers.
 """
 
@@ -59,8 +59,8 @@ def apply_mpegdash_patch() -> None:
     """
     Apply a monkey-patch to mpegdash to handle string values in integer fields.
 
-    This patches the parse_attr_value function in mpegdash.utils to gracefully
-    handle non-integer values (like "main") for attributes expected to be integers.
+    This patches parse_attr_value in both mpegdash.utils and mpegdash.nodes,
+    since nodes imports the function directly.
     """
     global _patched
 
@@ -68,6 +68,7 @@ def apply_mpegdash_patch() -> None:
         return
 
     try:
+        from mpegdash import nodes as mpegdash_nodes
         from mpegdash import utils as mpegdash_utils
 
         def patched_parse_attr_value(xmlnode, attr_name, value_type):
@@ -82,6 +83,7 @@ def apply_mpegdash_patch() -> None:
             return _convert_single(attr_name, attr_val, value_type)
 
         mpegdash_utils.parse_attr_value = patched_parse_attr_value
+        mpegdash_nodes.parse_attr_value = patched_parse_attr_value
         _patched = True
         logger.debug("mpegdash patch applied successfully")
 
