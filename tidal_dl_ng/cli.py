@@ -501,7 +501,7 @@ def gui(ctx: typer.Context):
     Args:
         ctx (typer.Context): Typer context object.
     """
-    from tidal_dl_ng.gui import gui_activate
+    from tidal_dl_ng.gui.activate import gui_activate
 
     ctx.invoke(login, ctx)
     gui_activate(ctx.obj[CTX_TIDAL])

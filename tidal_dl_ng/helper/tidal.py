@@ -126,7 +126,7 @@ def search_results_all(session: Session, needle: str, types_media: SearchTypes =
             if offset == 0:
                 result = tmp_result
                 tmp_done = False
-            elif bool(value):
+            elif isinstance(value, list) and value:
                 result[key] += value
                 tmp_done = False
 
